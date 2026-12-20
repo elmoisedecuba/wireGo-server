@@ -1,0 +1,717 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WireGo - Server</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1220;
+        --bg2: #0f172a;
+        --card: #111827;
+        --card2: #0f172a;
+        --border: #243244;
+        --border-soft: #334155;
+        --text: #e5eef8;
+        --muted: #9fb0c3;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --danger: #f87171;
+        --danger-bg: #3a1216;
+        --ok: #4ade80;
+        --input-bg: #0b1220;
+        --input-bg-focus: #0d1628;
+        --code-bg: #0b1220;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: linear-gradient(180deg, var(--bg) 0%, #0a1020 100%);
+        color: var(--text);
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 20px 16px 32px;
+      }
+      .page-header {
+        margin-bottom: 18px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(22px, 3.2vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      p.sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        max-width: 70ch;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .card {
+        background: linear-gradient(180deg, var(--card) 0%, var(--card2) 100%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+      }
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 650;
+        color: #f1f5f9;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin: 10px 0 6px;
+      }
+      .card > label:first-of-type {
+        margin-top: 0;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        font: inherit;
+        font-size: 14px;
+        background: var(--input-bg);
+        color: var(--text);
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background-color 0.15s ease;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #70839a;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+        background: var(--input-bg-focus);
+      }
+      select {
+        cursor: pointer;
+      }
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .row > * {
+        flex: 1;
+        min-width: 0;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        align-items: center;
+      }
+      button {
+        padding: 10px 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: #1a2435;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.2;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.02s ease;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #223047;
+        border-color: #4b647f;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      button.primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      button.danger {
+        color: #fca5a5;
+        border-color: #7f1d1d;
+        background: var(--danger-bg);
+      }
+      button.danger:hover {
+        background: #4a161a;
+        border-color: #991b1b;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 12px;
+        line-height: 1.55;
+        max-height: 420px;
+        overflow: auto;
+        color: #dbe7f3;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 10px;
+        min-height: 1.2em;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .err {
+        color: var(--danger);
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 620px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      code {
+        background: var(--code-bg);
+        padding: 2px 5px;
+        border-radius: 5px;
+        border: 1px solid #1f2b3d;
+        color: #cfe2f7;
+        word-break: break-word;
+      }
+      .inline-check {
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+      .inline-check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .hint {
+        margin: 12px 0 0;
+      }
+
+      /* Desktop/tablet layout tweaks */
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Mobile */
+      @media (max-width: 720px) {
+        .wrap {
+          padding: 14px 12px 24px;
+        }
+        .card {
+          padding: 14px;
+          margin-bottom: 12px;
+          border-radius: 10px;
+        }
+        .row {
+          flex-direction: column;
+          gap: 0;
+        }
+        .actions {
+          gap: 10px;
+        }
+        .actions button {
+          flex: 1 1 calc(50% - 10px);
+          min-width: 0;
+        }
+        .actions .inline-check {
+          flex: 1 1 100%;
+          padding: 4px 0;
+        }
+        table {
+          min-width: 560px;
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 8px 6px;
+        }
+        pre {
+          max-height: 320px;
+          font-size: 11px;
+        }
+        input,
+        textarea,
+        select,
+        button {
+          font-size: 16px;
+        } /* prevents iOS zoom and improves tap targets */
+        button {
+          min-height: 44px;
+        }
+        input,
+        select {
+          min-height: 44px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .actions button {
+          flex: 1 1 100%;
+        }
+        h1 {
+          font-size: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="page-header">
+        <h1>WireGo Server</h1>
+        <p class="sub">
+          simple html to manage the server provide a valid url and api key
+          bearer.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>WGo Server</h2>
+        <div class="row">
+          <div>
+            <label for="baseUrl">Endpoint</label>
+            <input id="baseUrl" value="http://127.0.0.1:8080" />
+          </div>
+          <div>
+            <label for="apiKey">API Key (Bearer)</label>
+            <input id="apiKey" type="password" value="change-me" />
+          </div>
+        </div>
+        <div class="actions">
+          <button onclick="health()">Health</button>
+          <button onclick="serverInfo()">Server info</button>
+          <button onclick="listPeers()">List of peers</button>
+          <label class="inline-check">
+            <input id="showKey" type="checkbox" onchange="toggleKey()" /> Show
+            API key
+          </label>
+        </div>
+        <p class="muted hint">
+          If you opened this document as <code>file://</code>, the browser can
+          block the request by CORS.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>Create peer</h2>
+            <label for="peerName">Name *</label>
+            <input id="peerName" placeholder="my device" />
+            <label for="peerPublicKey">Public Key (Optional)</label>
+            <input
+              id="peerPublicKey"
+              placeholder="the server auto generate a par key"
+            />
+            <div class="row">
+              <div>
+                <label for="peerPsk">Preshared key</label>
+                <select id="peerPsk">
+                  <option value="">None</option>
+                  <option value="auto" selected>auto generate</option>
+                </select>
+              </div>
+              <div>
+                <label for="peerEnabled">Enabled</label>
+                <select id="peerEnabled">
+                  <option value="true" selected>true</option>
+                  <option value="false">false</option>
+                </select>
+              </div>
+            </div>
+            <label for="peerAllowedIps">Allowed IPs (Optional)</label>
+            <input id="peerAllowedIps" placeholder="auto generate" />
+            <div class="actions">
+              <button class="primary" onclick="createPeer()">
+                Create peer
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Actions by peer ID</h2>
+            <label for="peerId">Peer ID</label>
+            <input id="peerId" placeholder="uuid del peer" />
+            <div class="actions">
+              <button onclick="getPeer()">View</button>
+              <button onclick="getPeerConfig()">Config</button>
+              <button onclick="rotatePsk()">Rotate PSK</button>
+              <button class="danger" onclick="deletePeer()">Remove</button>
+            </div>
+            <label for="patchBody">PATCH body (JSON)</label>
+            <textarea
+              id="patchBody"
+              placeholder='{"name":"new-name","enabled":true,"preshared_key":"auto"}'
+            ></textarea>
+            <div class="actions">
+              <button onclick="patchPeer()">Aplicar PATCH</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Peers</h2>
+            <div id="peersTable" class="muted">
+              No data. Use “List of peers”.
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Response</h2>
+            <div id="status" class="status">Listo.</div>
+            <pre id="output">(no content)</pre>
+            <div class="actions">
+              <button onclick="copyOutput()">Copy</button>
+              <button onclick="clearOutput()">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function cfg() {
+        return {
+          baseUrl: document.getElementById("baseUrl").value.replace(/\/+$/, ""),
+          apiKey: document.getElementById("apiKey").value,
+        };
+      }
+
+      function toggleKey() {
+        const el = document.getElementById("apiKey");
+        el.type = document.getElementById("showKey").checked
+          ? "text"
+          : "password";
+      }
+
+      function setStatus(msg, kind) {
+        const el = document.getElementById("status");
+        el.textContent = msg;
+        el.className = "status " + (kind || "");
+      }
+
+      function showOutput(value) {
+        const el = document.getElementById("output");
+        if (typeof value === "string") el.textContent = value;
+        else el.textContent = JSON.stringify(value, null, 2);
+      }
+
+      function clearOutput() {
+        showOutput("(sin respuesta)");
+        setStatus("Listo.");
+      }
+      async function copyOutput() {
+        const text = document.getElementById("output").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Salida copiada.", "ok");
+        } catch {
+          setStatus("No se pudo copiar al portapapeles.", "err");
+        }
+      }
+
+      async function api(path, options = {}) {
+        const { baseUrl, apiKey } = cfg();
+        const headers = Object.assign(
+          { Accept: "application/json" },
+          options.headers || {},
+        );
+        const isHealth = path === "/health";
+        if (!isHealth && apiKey) headers["Authorization"] = "Bearer " + apiKey;
+        if (options.body && !headers["Content-Type"])
+          headers["Content-Type"] = "application/json";
+
+        setStatus(`${options.method || "GET"} ${path} ...`);
+        let res, text, data;
+        try {
+          res = await fetch(
+            baseUrl + path,
+            Object.assign({}, options, { headers }),
+          );
+        } catch (e) {
+          setStatus("Error de red: " + e.message, "err");
+          showOutput(String(e));
+          throw e;
+        }
+        text = await res.text();
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = text;
+        }
+        const ok = res.ok;
+        setStatus(
+          `${res.status} ${res.statusText} - ${path}`,
+          ok ? "ok" : "err",
+        );
+        showOutput(data);
+        return { ok, status: res.status, data };
+      }
+
+      async function health() {
+        await api("/health");
+      }
+      async function serverInfo() {
+        await api("/v1/server");
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+
+      function renderPeers(peers) {
+        const el = document.getElementById("peersTable");
+        if (!peers || !peers.length) {
+          el.innerHTML = '<div class="muted">No hay peers.</div>';
+          return;
+        }
+        const rows = peers
+          .map(
+            (p) => `
+        <tr>
+          <td><code>${escapeHtml(p.id)}</code><div class="muted">${escapeHtml(p.name || "")}</div></td>
+          <td><code style="font-size:11px;">${escapeHtml(p.public_key || "")}</code></td>
+          <td>${(p.allowed_ips || []).map((ip) => `<div><code>${escapeHtml(ip)}</code></div>`).join("")}</td>
+          <td>${p.enabled ? '<span class="ok">enabled</span>' : '<span class="err">disabled</span>'}${p.has_preshared_key ? '<div class="muted">PSK: yes</div>' : '<div class="muted">PSK: no</div>'}</td>
+          <td>
+            <div class="actions" style="margin:0;">
+              <button onclick="usePeer('${escapeHtml(p.id)}')">Usar ID</button>
+            </div>
+          </td>
+        </tr>`,
+          )
+          .join("");
+        el.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID / Nombre</th><th>Public Key</th><th>Allowed IPs</th><th>Estado</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      }
+
+      function usePeer(id) {
+        document.getElementById("peerId").value = id;
+        setStatus("Peer ID seleccionado: " + id, "ok");
+      }
+
+      async function listPeers() {
+        const r = await api("/v1/peers");
+        if (r.ok && r.data && Array.isArray(r.data.peers))
+          renderPeers(r.data.peers);
+      }
+
+      async function createPeer() {
+        const name = document.getElementById("peerName").value.trim();
+        if (!name) {
+          setStatus("El nombre es requerido.", "err");
+          return;
+        }
+        const body = {
+          name,
+          enabled: document.getElementById("peerEnabled").value === "true",
+        };
+        const pk = document.getElementById("peerPublicKey").value.trim();
+        const psk = document.getElementById("peerPsk").value;
+        const allowed = document.getElementById("peerAllowedIps").value.trim();
+        if (pk) body.public_key = pk;
+        if (psk) body.preshared_key = psk;
+        if (allowed)
+          body.allowed_ips = allowed
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        const r = await api("/v1/peers", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        if (r.ok) {
+          await listPeers().catch(() => {});
+        }
+      }
+
+      function peerId() {
+        const id = document.getElementById("peerId").value.trim();
+        if (!id) {
+          setStatus("Peer ID es requerido.", "err");
+          return null;
+        }
+        return id;
+      }
+
+      async function getPeer() {
+        const id = peerId();
+        if (!id) return;
+        await api("/v1/peers/" + encodeURIComponent(id));
+      }
+
+      async function getPeerConfig() {
+        const id = peerId();
+        if (!id) return;
+        const { baseUrl, apiKey } = cfg();
+        setStatus(`GET /v1/peers/${id}/config?format=text ...`);
+        try {
+          const res = await fetch(
+            `${baseUrl}/v1/peers/${encodeURIComponent(id)}/config?format=text`,
+            {
+              headers: apiKey ? { Authorization: "Bearer " + apiKey } : {},
+            },
+          );
+          const text = await res.text();
+          setStatus(
+            `${res.status} ${res.statusText} - /v1/peers/${id}/config?format=text`,
+            res.ok ? "ok" : "err",
+          );
+          showOutput(text);
+        } catch (e) {
+          setStatus("Error de red: " + e.message, "err");
+          showOutput(String(e));
+        }
+      }
+
+      async function patchPeer() {
+        const id = peerId();
+        if (!id) return;
+        const raw = document.getElementById("patchBody").value.trim();
+        if (!raw) {
+          setStatus("PATCH body JSON es requerido.", "err");
+          return;
+        }
+        try {
+          JSON.parse(raw);
+        } catch (e) {
+          setStatus("JSON inválido: " + e.message, "err");
+          return;
+        }
+        await api("/v1/peers/" + encodeURIComponent(id), {
+          method: "PATCH",
+          body: raw,
+        });
+        await listPeers().catch(() => {});
+      }
+
+      async function deletePeer() {
+        const id = peerId();
+        if (!id) return;
+        if (!confirm("¿Eliminar peer " + id + "?")) return;
+        await api("/v1/peers/" + encodeURIComponent(id), { method: "DELETE" });
+        await listPeers().catch(() => {});
+      }
+
+      async function rotatePsk() {
+        const id = peerId();
+        if (!id) return;
+        await api(
+          "/v1/peers/" + encodeURIComponent(id) + "/rotate-preshared-key",
+          { method: "POST" },
+        );
+        await listPeers().catch(() => {});
+      }
+    </script>
+  </body>
+</html>

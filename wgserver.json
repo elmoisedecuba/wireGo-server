@@ -1,0 +1,8 @@
+{
+  "server": {
+    "private_key": "IH7/ZTvWFoI8Y1Ovt/M8VDZ2QMK4dUmgi8h1AqCYz0U=",
+    "listen_port": 51820,
+    "subnet": "10.8.0.0/24"
+  },
+  "peers": []
+}
